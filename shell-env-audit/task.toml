@@ -1,0 +1,32 @@
+artifacts = ["/app/audit.json"]
+
+[task]
+name = "dynamo/shell-env-audit"
+description = "Analyze a realistic multi-file bash shell initialization hierarchy and determine the effective environment variable values across five distinct execution contexts."
+
+[metadata]
+category = "systems_infrastructure_and_operations"
+subcategory = "shell_and_environment_configuration"
+task_objective = ["analyze", "generate"]
+artifact_type = ["generated_output_artifact"]
+expert_time_estimate_hours = 1.5
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "Requires deep knowledge of bash sourcing order (login vs non-login vs non-interactive), .bash_profile vs .profile precedence, PS1-based interactive guards, set -a semantics, ${VAR:-default} expansion, and arithmetic expansion; several plausible-but-wrong values are embedded as traps."
+solution_explanation = "Trace the sourcing chain per context: (1) login interactive: /etc/profile->profile.d/*->.bash_profile->.bashrc (PS1 guards pass); (2) non-login interactive: /etc/bash.bashrc->.bashrc; (3) non-interactive: only bash.bashrc via BASH_ENV, .bashrc guard fires; (4) webapp: set -a; source webapp.env; set +a; (5) worker: same plus WORKER_THREADS*2 arithmetic."
+verification_explanation = "Parse audit.json and compare each of the 35 context/variable cells against expected values derived from running the actual sourcing chains in matching bash invocation modes."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = false
+mcp_servers = []
