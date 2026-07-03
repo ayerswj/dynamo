@@ -1,0 +1,7 @@
+# /etc/profile: system-wide profile for sh(1) and bash(1) login shells.
+if [ -d /etc/profile.d ]; then
+  for i in /etc/profile.d/*.sh; do
+    [ -r "$i" ] && . "$i"
+  done
+  unset i
+fi
