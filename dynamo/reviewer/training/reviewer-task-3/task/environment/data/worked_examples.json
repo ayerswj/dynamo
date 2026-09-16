@@ -1,0 +1,35 @@
+[
+  {
+    "label": "entrypoint_python_rewrite",
+    "input": {
+      "start_cmd": " python app.py "
+    },
+    "output": {
+      "entrypoint": "python -m app"
+    }
+  },
+  {
+    "label": "entrypoint_node_rewrite",
+    "input": {
+      "start_cmd": "node server.js"
+    },
+    "output": {
+      "entrypoint": "node dist/server.js"
+    }
+  },
+  {
+    "label": "scaling_swap",
+    "input": {
+      "autoscale": {
+        "min": 5,
+        "max": 2
+      }
+    },
+    "output": {
+      "scaling": {
+        "min": 2,
+        "max": 5
+      }
+    }
+  }
+]

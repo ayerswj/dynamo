@@ -1,0 +1,12 @@
+Stack cells are signed integers.
+The operand stack grows toward increasing depth.
+Report final_stack with the bottom cell first.
+STACK_UNDERFLOW halts before the faulting opcode mutates the stack.
+DIV uses truncating division toward zero.
+DIV pops both operands before testing the divisor.
+Division by zero aborts the program without pushing a quotient.
+Program images begin with the header described in image_format.json.
+Bytecode execution starts at code_offset.
+Opcode bytes and operand layouts are split across opcode_table.json and operand_layout.json.
+Baseline VM parameters are in vm_defaults.json; see precedence.txt.
+Control-transfer behavior is summarized in control_flow.txt.

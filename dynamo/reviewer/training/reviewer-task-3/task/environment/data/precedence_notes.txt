@@ -1,0 +1,12 @@
+Shadow-lineage note (internal migration desk):
+
+Services declaring inherits_from must draw env/autoscale from the parent's
+effective record after that parent has been published, not from the parent's
+raw shard. Walk the lineage graph in topological order before emitting children.
+
+Alias clearance is not automatic: dependency alias table entries apply only when
+the service carries RESOLVE_ALIASES in flags. Without clearance, dependency
+strings stay literal even when an alias entry exists.
+
+Stale-age deprecation is suppressed for services carrying GRACE_PERIOD even when
+last_deploy_days_ago exceeds the policy threshold.

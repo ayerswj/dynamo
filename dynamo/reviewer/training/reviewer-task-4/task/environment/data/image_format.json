@@ -1,0 +1,10 @@
+{
+  "magic_byte": 167,
+  "header_bytes": 2,
+  "code_offset": 2,
+  "immediate_encoding_byte": 1,
+  "encodings": {
+    "0": "pack_a",
+    "1": "pack_b"
+  }
+}

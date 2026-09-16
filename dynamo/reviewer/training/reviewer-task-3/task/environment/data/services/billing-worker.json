@@ -1,0 +1,17 @@
+{
+  "service_id": "billing-worker",
+  "inherits_from": "auth-gateway",
+  "runtime": "python3.8",
+  "start_cmd": "python app.py",
+  "status": "active",
+  "last_deploy_days_ago": 33,
+  "flags": ["NO_LEGACY_AUTH", "RESOLVE_ALIASES"],
+  "env": {
+    "REGION": "us-west-2"
+  },
+  "autoscale": {
+    "min": 5,
+    "max": 2
+  },
+  "dependencies": ["user-store", "billing-worker", "legacy-tax", "user-store"]
+}

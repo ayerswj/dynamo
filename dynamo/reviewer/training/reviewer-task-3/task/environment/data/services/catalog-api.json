@@ -1,0 +1,14 @@
+{
+  "service_id": "catalog-api",
+  "schema_version": 2,
+  "runtime": "go1.20",
+  "command": "catalogd --serve",
+  "status": "deprecated",
+  "last_deploy_days_ago": 10,
+  "flags": ["RESOLVE_ALIASES"],
+  "env": {
+    "REGION": "inherit:REGION"
+  },
+  "autoscale": null,
+  "deps": ["search-index", "legacy-cache", "search-index", "metrics"]
+}

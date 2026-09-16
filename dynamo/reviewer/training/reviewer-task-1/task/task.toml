@@ -1,0 +1,32 @@
+artifacts = ["/app/report.json"]
+
+[task]
+name = "dynamo/pipeline-runtime-repair"
+description = "Fix two interacting silent bugs in a four-module Python data pipeline"
+
+[metadata]
+category = "debugging_and_repair"
+subcategory = "runtime_bug_repair"
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+task_objective = ["fix", "debug"]
+artifact_type = ["codebase", "generated_output_artifact"]
+expert_time_estimate_hours = 3
+difficulty_explanation = "Both bugs are invisible on the sample input, which is synthetic event data authored for this task. Bug 1 is a deduplication logic error in the ingestion module: the dedup key is too narrow, causing valid records to be silently dropped when two distinct events share the same user and timestamp — a pattern absent from the sample. Bug 2 is a contract violation in the normalizer that applies an amount adjustment to purchase records, a category entirely absent from the sample. A data engineer must run the pipeline, observe that event counts and amounts are wrong, trace the discrepancy across all module boundaries, and determine which records are being dropped or mutated. Fixing one bug without the other still fails verification because each corrupts different output fields."
+solution_explanation = "The instruction specifies total_events as the count of all records processed and total_amount as the sum of raw amounts. Running the pipeline on hidden input reveals wrong event counts and wrong amounts. Tracing across modules: ingestion._clean_records deduplicates by (user_id, timestamp) only, silently dropping a valid purchase event that shares a timestamp with a login event for the same user — fix by adding event_type to the dedup key. normalizer._coerce_amount applies _LEDGER_FACTOR to purchase amounts that the spec requires to be raw — fix by removing that branch. Each fix is a one-line change."
+verification_explanation = "The fixed pipeline runs against a hidden input containing records at exact hour boundaries and purchase event records. /app/report.json is compared field by field to a precomputed reference: integer fields require exact equality, float fields require absolute difference < 1e-6. The bug-induced deltas on affected fields exceed 0.05, far above the tolerance."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 750.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []

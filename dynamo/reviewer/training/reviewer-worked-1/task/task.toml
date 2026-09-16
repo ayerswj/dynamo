@@ -1,0 +1,35 @@
+artifacts = ["/app/cache.py"]
+
+[task]
+name = "dynamo/http-response-cache"
+description = "Complete an HTTP response cache so it correctly applies freshness, Age, Vary, and ETag revalidation rules — beyond the basic max-age cases the starter handles."
+
+[metadata]
+# --- Pre-seeded for you when this repo was created — DO NOT EDIT ---
+category = "software_engineering"
+subcategory = "web_api_and_networking_software"
+# --- Fixed for this dataset — LEAVE AS-IS ---
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+# --- You fill these in ---
+task_objective = ["fix", "implement"]
+artifact_type = ["single_script_or_program"]
+expert_time_estimate_hours = 1.0
+difficulty_explanation = "The starter cache.py handles the obvious path — GET with max-age, HIT while fresh, MISS once expired — and runs without errors on every input, so an agent that reproduces the visible behavior believes it is done. The contract, however, fully specifies several behaviors the simple path silently violates: the freshness boundary (age == max-age is stale, not fresh), the response Age header reducing remaining lifetime, Vary-based variant matching (and Vary:* never reused), and stale-entry revalidation via If-None-Match with distinct 304 (REVALIDATED, serve cached) and 200 (replace) handling. These are independent rules that all act on overlapping inputs; getting any one wrong corrupts outcomes for that case while the rest still look right. Because the naive output is plausible and never raises, an agent's run-test-fix loop converges on a confident wrong answer unless it derives every rule from the spec rather than the examples."
+solution_explanation = "Rewrite ResponseCache to: key stored entries by (url, Vary-selected request header values) and refuse to reuse Vary:* responses; compute freshness as (now - stored_at) + initial Age < max-age (strict <), honoring the response Age header at storage; on a stale entry with an ETag, issue a conditional origin.fetch with If-None-Match and branch on 304 (REVALIDATED + refresh stored_at/max-age) vs non-304 (MISS + replace); on a stale entry without an ETag or no entry, fetch and store when cacheable (status 200, has max-age, no no-store); forward non-GET methods unconditionally."
+verification_explanation = "Nine pytest cases replay request transcripts against the agent's /app/cache.py using a scripted origin and an integer logical clock, asserting the exact (outcome, body) pair for every request — fully deterministic, no timing or randomness. Cases cover: basic HIT/expiry, the age==max-age stale boundary, the Age-header freshness reduction, Vary mismatch and Vary:* non-reuse, ETag revalidation with 304 (REVALIDATED, and an assertion that an If-None-Match conditional was actually sent) and with 200 (replace), no-store non-caching, and non-GET pass-through. The naive starter passes only the basic, no-store, and non-GET cases and fails the rest, so partial solutions that miss any single rule are caught."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []

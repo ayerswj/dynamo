@@ -1,0 +1,2 @@
+pack_a two-byte immediates use low-index-first cell order.
+pack_b two-byte immediates use high-index-first cell order.

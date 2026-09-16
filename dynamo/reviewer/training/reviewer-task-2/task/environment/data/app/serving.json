@@ -1,0 +1,5 @@
+{
+  "vocab_version": "v4",
+  "served_model": "house-7b",
+  "max_batch": 256
+}

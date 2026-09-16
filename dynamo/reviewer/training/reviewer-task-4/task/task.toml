@@ -1,0 +1,38 @@
+artifacts = ["/app/output/program_results.json", "/app/output/evaluation_report.json"]
+
+[task]
+name = "dynamo/stack-vm-porting"
+description = "Port and evaluate stack-machine bytecode from a split legacy specification corpus"
+
+[metadata]
+category = "software_engineering"
+subcategory = "porting_and_migration"
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+task_objective = ["analyze", "transform", "recover_or_repair_artifact", "generate", "compare_or_select"]
+artifact_type = ["single_script_or_program", "dataset_or_tabular_file", "generated_output_artifact"]
+expert_time_estimate_hours = 0.5
+difficulty_explanation = """
+Synthetic hand-constructed stack bytecode images modeling legacy VM porting work: semantics are split across image_format.json, opcode_table.json, operand_layout.json, layout_overrides.json, fold_layout.json, opcode_behavior.json, vm_defaults.json, precedence.txt, execution_rules.txt, immediate_layout.txt, and control_flow.txt. The agent must join catalog control_profile tags with layout_overrides control_profiles, reconcile fold_layout mode codes against vm_defaults while ignoring a legacy porting note, and execute a 13-program pack_b corpus including nested CALL/RET, truncating division, and fault halts.
+"""
+solution_explanation = """
+Parse each program image per image_format.json, join opcode_table.json with operand_layout.json and opcode_behavior.json, apply catalog control_profile tags against layout_overrides.json control_profiles and fold_layout.json mode codes per precedence.txt (cp_3 opcode-byte JZ/CALL/resumption, cp_7 post-operand JZ/CALL with next-instruction return, mode_b SUB fold, truncating DIV), and emit sorted program_results plus evaluation_report counters.
+"""
+verification_explanation = """
+pytest recomputes reference evaluation from /app/data at verify time via tests/reference_evaluate.py and compares exact JSON equality on both outputs, plus per-program and per-report-field trap tests for dual JZ profiles, SUB fold sign, pack_b endianness, and fault halts.
+"""
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []

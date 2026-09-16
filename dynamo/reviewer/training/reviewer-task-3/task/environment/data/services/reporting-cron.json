@@ -1,0 +1,16 @@
+{
+  "service_id": "reporting-cron",
+  "runtime": "java11",
+  "start_cmd": "java -jar report.jar",
+  "status": "active",
+  "last_deploy_days_ago": "240",
+  "flags": ["NO_LEGACY_AUTH", "GRACE_PERIOD"],
+  "env": {
+    "LOG_LEVEL": "DEBUG"
+  },
+  "autoscale": {
+    "min": 1,
+    "max": 1
+  },
+  "dependencies": ["warehouse", "legacy-archive", "warehouse", "auth-gateway"]
+}

@@ -1,0 +1,4 @@
+# Only the data/ directory is needed for the build context.
+*
+!data/
+!data/cache.py

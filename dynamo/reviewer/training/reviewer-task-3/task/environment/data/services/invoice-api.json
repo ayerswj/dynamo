@@ -1,0 +1,15 @@
+{
+  "service_id": "invoice-api",
+  "schema_version": 2,
+  "inherits_from": "billing-worker",
+  "runtime": "python3.8",
+  "command": "python app.py",
+  "status": "active",
+  "last_deploy_days_ago": 14,
+  "flags": [],
+  "env": {
+    "LOG_LEVEL": "INFO"
+  },
+  "autoscale": null,
+  "deps": ["billing-worker", "legacy-tax", "invoice-api"]
+}

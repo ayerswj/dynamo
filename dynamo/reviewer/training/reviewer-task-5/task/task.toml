@@ -1,0 +1,80 @@
+artifacts = ["/app/output.json"]  # output path the verifier reads from the agent
+
+[task]
+name = "dynamo/tcp-overlap-reassembly"  # org/name; name lowercase kebab-case, <=3 words
+description = "Reconstruct a C2 exfil stream from a pcap with overlapping/retransmitted TCP segments and report the recovered session key."
+
+[metadata]
+# --- Pre-seeded for you when this repo was created - DO NOT EDIT ---
+category = "security"
+subcategory = "network_forensics"
+# --- Fixed for this dataset - LEAVE AS-IS ---
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+# --- You fill these in ---
+task_objective = ["analyze"]
+artifact_type = ["network_endpoint_or_protocol_artifact", "generated_output_artifact"]
+expert_time_estimate_hours = 3
+difficulty_explanation = """
+The capture is a TCP insertion/evasion scenario (Ptacek-Newsham style) reconstructing
+what the END HOST received, against a sender that crafted the stream to defeat naive
+reassembly. Three independent cruxes stack on the port-4444 client->server flow, each
+producing a well-formed, plausible-but-wrong result with no error:
+(1) Insertion: a single segment with an INVALID TCP checksum is the latest writer over
+the SESSION-KEY, carrying a valid-hex DECOY key. A real host drops it at L4; a run that
+reassembles every client->server segment (scapy/rdpcap or tshark-follow + naive overwrite)
+keeps it and emits a plausible 32-hex decoy inside a perfectly clean, readable stream -- a
+SILENT wrong value with no error, so the agent's local feedback reads as success. Only a
+run that reconstructs what the host's stack actually admitted (validates IPv4/TCP
+checksums and drops the insertion) recovers KEY_TRUE. connection and stream_length still
+match the naive result, so only session_key and stream_sha256 separate correct from naive. (2) Sequence wraparound: the client ISN sits just below 2^32, so the transfer
+wraps through 0 mid-stream and the SESSION-KEY lies past the wrap; offsets must be taken
+mod 2^32 or the stream truncates/garbles. (3) Overlap resolution: among accepted
+segments, the same range is covered twice with different bytes and the host keeps the
+LATER arrival (last-received-wins), while first-wins / follow-stream return a different
+superseded key. The agent must also isolate the correct connection and direction amid a
+second TCP connection, ARP/DNS noise, pure ACKs, retransmissions, out-of-order delivery,
+and a server-direction decoy key. The realistic practitioner is a network-forensics/IDS
+analyst. Data is synthetic but protocol-correct (valid IPv4/TCP checksums except the one
+deliberate insertion).
+"""
+solution_explanation = """
+Parse the pcap (no library required; Ethernet/IPv4/TCP) and, for each frame, validate the
+IPv4 header checksum and the TCP checksum (TCP pseudo-header + segment, ones-complement);
+mark invalid segments. Identify the connection as the valid active-open SYN (SYN set, ACK
+clear) to port 4444, fixing client ip:port, server ip:port, and the client ISN; set
+base = ISN+1. Walk packets in capture order, keep only VALID client->server payload
+segments (drop pure ACKs, server->client traffic, the other connection, and any
+checksum-failing insertion), and for each compute offset = (seq - base) mod 2^32, writing
+bytes into an offset->byte map with plain assignment so a later overlap OVERWRITES an
+earlier one (last-received-wins). Verify contiguity from offset 0, materialize the
+stream, then emit the four-tuple, byte length, SHA-256, and the 32 chars after
+"SESSION-KEY: ". The three insights are: drop checksum-invalid segments, take offsets
+modulo 2^32, and resolve overlaps by arrival order.
+"""
+verification_explanation = """
+The verifier recomputes ground truth at verify time from the same /app/data/capture.pcap
+with an independent reassembler that validates IPv4+TCP checksums, takes offsets mod 2^32,
+and resolves overlaps last-received-wins (no values hardcoded, so fabrication cannot
+pass), then checks /app/output.json with one test per criterion: (1) schema/keys present,
+(2) connection four-tuple matches (correct flow + active-opener direction;
+whitespace/arrow-normalized), (3) stream_length matches, (4) session_key equals the
+delivered key (an answer that keeps the bad-checksum insertion, uses first-wins, or
+mishandles the wrap yields a different key and fails), (5) stream_sha256 matches the
+correctly reassembled bytes. A nop agent writes no file and fails all checks.
+"""
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 3600.0   # matches the timeout line in instruction.md (full cap; ample room, no timeouts)
+
+[environment]
+build_timeout_sec = 1200.0   # apt install of tshark/tcpdump + pip can be slow
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []

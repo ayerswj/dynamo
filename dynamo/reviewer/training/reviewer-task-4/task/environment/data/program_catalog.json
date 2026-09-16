@@ -1,0 +1,59 @@
+{
+  "programs": [
+    {
+      "program_id": "add-basic",
+      "path": "programs/add-basic.bc"
+    },
+    {
+      "program_id": "div-trunc",
+      "path": "programs/div-trunc.bc"
+    },
+    {
+      "program_id": "img-03",
+      "path": "programs/img-03.bc",
+      "control_profile": "cp_7"
+    },
+    {
+      "program_id": "img-06",
+      "path": "programs/img-06.bc"
+    },
+    {
+      "program_id": "img-07",
+      "path": "programs/img-07.bc"
+    },
+    {
+      "program_id": "img-08",
+      "path": "programs/img-08.bc",
+      "control_profile": "cp_3"
+    },
+    {
+      "program_id": "img-10",
+      "path": "programs/img-10.bc"
+    },
+    {
+      "program_id": "img-13",
+      "path": "programs/img-13.bc"
+    },
+    {
+      "program_id": "img-14",
+      "path": "programs/img-14.bc"
+    },
+    {
+      "program_id": "img-16",
+      "path": "programs/img-16.bc"
+    },
+    {
+      "program_id": "img-19",
+      "path": "programs/img-19.bc"
+    },
+    {
+      "program_id": "mul-sub",
+      "path": "programs/mul-sub.bc"
+    },
+    {
+      "program_id": "nested-call",
+      "path": "programs/nested-call.bc",
+      "control_profile": "cp_7"
+    }
+  ]
+}

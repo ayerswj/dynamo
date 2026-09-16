@@ -1,0 +1,9 @@
+# Keep the build context minimal and deterministic. The context contains only the
+# Dockerfile and data/ (the capture); exclude editor/OS/Python cruft so nothing
+# unintended is sent to the daemon or baked into the image.
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.DS_Store
+**/.ipynb_checkpoints/
+*.log

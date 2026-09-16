@@ -1,0 +1,30 @@
+{
+  "anchor_codes": {
+    "0": "opcode_byte",
+    "1": "post_operand"
+  },
+  "resumption_codes": {
+    "0": "opcode_byte",
+    "1": "next_instruction"
+  },
+  "control_profiles": {
+    "cp_3": {
+      "displacement_anchor_code": {
+        "JZ": 0,
+        "CALL": 0
+      },
+      "resumption_anchor_code": {
+        "CALL": 0
+      }
+    },
+    "cp_7": {
+      "displacement_anchor_code": {
+        "JZ": 1,
+        "CALL": 1
+      },
+      "resumption_anchor_code": {
+        "CALL": 1
+      }
+    }
+  }
+}

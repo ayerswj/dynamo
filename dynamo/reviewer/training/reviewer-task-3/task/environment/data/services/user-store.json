@@ -1,0 +1,16 @@
+{
+  "service_id": "user-store",
+  "runtime": "python3.8",
+  "start_cmd": "python app.py",
+  "status": "active",
+  "last_deploy_days_ago": 8,
+  "flags": [],
+  "env": {
+    "REGION": "us-east-1"
+  },
+  "autoscale": {
+    "min": 2,
+    "max": 4
+  },
+  "dependencies": []
+}

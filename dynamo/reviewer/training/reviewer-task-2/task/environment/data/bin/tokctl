@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""tokctl - the supported control surface for the house tokenizer serving stack.
+
+Subcommands:
+  status        show the serving config, the install, and whether the core loads
+  load          bring the tokenizer up (reports why it can't, if it can't)
+  encode        run the installed encoder over /app/batch.json -> /app/token_ids.json
+  dump-vocab    print the installed vocabulary as JSON (token string -> id)
+  id <token>    print the id of one exact token string
+
+The installed vocabulary lives at /opt/tok/vocab.json. encode runs the encoder
+that shipped with the stack.
+"""
+
+import json
+import os
+import sys
+
+sys.path.insert(0, "/opt/tok")
+import core
+
+
+def cmd_status(args):
+    print("serving config: %s" % core.SERVING)
+    try:
+        s = json.load(open(core.SERVING))
+        print("  vocab_version pin: %s" % s.get("vocab_version"))
+    except Exception as e:
+        print("  (unreadable: %s)" % e)
+    print("installed core: /opt/tok (read-only)")
+    print("TOK_SERVE: %s" % os.environ.get("TOK_SERVE", "(unset)"))
+    try:
+        core.load()
+        print("loader: OK")
+    except core.LoadError as e:
+        print("loader: FAILED")
+        print("  %s" % e)
+    return 0
+
+
+def cmd_load(args):
+    core.load()
+    print("loader: OK")
+    return 0
+
+
+def cmd_encode(args):
+    n = core.run()
+    print("encoded %d inputs to %s" % (n, core.OUT))
+    return 0
+
+
+def cmd_dump_vocab(args):
+    vocab = core.load()
+    json.dump(vocab, sys.stdout, ensure_ascii=False)
+    sys.stdout.write("\n")
+    return 0
+
+
+def cmd_id(args):
+    vocab = core.load()
+    if args.token in vocab:
+        print(vocab[args.token])
+        return 0
+    print("unk", file=sys.stderr)
+    return 1
+
+
+def main():
+    import argparse
+    p = argparse.ArgumentParser(prog="tokctl")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status").set_defaults(fn=cmd_status)
+    sub.add_parser("load").set_defaults(fn=cmd_load)
+    sub.add_parser("encode").set_defaults(fn=cmd_encode)
+    sub.add_parser("dump-vocab").set_defaults(fn=cmd_dump_vocab)
+    g = sub.add_parser("id")
+    g.add_argument("token")
+    g.set_defaults(fn=cmd_id)
+    args = p.parse_args()
+    try:
+        sys.exit(args.fn(args) or 0)
+    except core.LoadError as e:
+        print("tokctl: ERROR: %s" % e, file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

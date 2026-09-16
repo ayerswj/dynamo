@@ -1,0 +1,50 @@
+{
+  "description": "Hand-authored synthetic manifests modeled on internal deployment configuration migrations.",
+  "stale_deploy_days": 180,
+  "stale_field_coerce_numeric_strings": true,
+  "global_env": {
+    "LOG_LEVEL": "INFO",
+    "AUTH_MODE": "legacy",
+    "REGION": "us-east-1"
+  },
+  "runtime_map": {
+    "python3.8": "python3.11",
+    "node14": "node20",
+    "java11": "java17"
+  },
+  "dependency_aliases": {
+    "legacy-session": "user-store",
+    "legacy-cache": "search-index",
+    "legacy-tax": "user-store"
+  },
+  "dependency_rules": {
+    "remove_self": true,
+    "drop_dependencies_with_prefix": "legacy-",
+    "dedupe": "preserve_first_seen",
+    "resolve_aliases_before_dropping": true,
+    "require_flag_for_aliases": "RESOLVE_ALIASES"
+  },
+  "auth_override": {
+    "flag": "NO_LEGACY_AUTH",
+    "env": {
+      "AUTH_MODE": "token"
+    },
+    "skip_when_child_sets_auth_mode": true
+  },
+  "inheritance": {
+    "copy_fields": ["env", "autoscale"],
+    "child_overrides_parent": true
+  },
+  "deprecation": {
+    "terminal_statuses": ["deprecated", "sunset"],
+    "stale_field": "last_deploy_days_ago",
+    "grace_flag": "GRACE_PERIOD"
+  },
+  "scaling_defaults": {
+    "when_autoscale_null": {
+      "min": 1,
+      "max": 1
+    },
+    "swap_when_min_gt_max": true
+  }
+}

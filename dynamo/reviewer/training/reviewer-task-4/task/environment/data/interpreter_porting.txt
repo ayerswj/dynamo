@@ -1,0 +1,1 @@
+Legacy porting note: binary SUB folds as top cell minus the deeper cell.

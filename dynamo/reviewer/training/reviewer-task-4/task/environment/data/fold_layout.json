@@ -1,0 +1,9 @@
+{
+  "fold_direction_codes": {
+    "0": "mode_a",
+    "1": "mode_b"
+  },
+  "binary_fold_code": {
+    "SUB": 1
+  }
+}

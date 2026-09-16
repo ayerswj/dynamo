@@ -1,0 +1,39 @@
+artifacts = ["/app/output.json"]  # paths the verifier reads from the agent (e.g. ["/app/output.json"]) — must be above the first [section]
+
+[task]
+name = "dynamo/frtb-equity-capital"  # required format: org/name (Harbor needs the slash); name part lowercase kebab-case, <=3 words
+description = "Calculate Basel III FRTB Sensitivities-Based Method (SBM) Equity Capital Charge under multiple correlation scenarios."                 # one-line summary of the task
+
+[metadata]
+# --- Pre-seeded for you when this repo was created — DO NOT EDIT ---
+category = "regulated_knowledge_work_and_business_operations"                      # diversity category, assigned to your task by the Dynamo team
+subcategory = "finance_and_quantitative_workflows"                   # diversity subcategory, assigned by the Dynamo team
+# --- Fixed for this dataset — LEAVE AS-IS ---
+model_tested = "GPT-5.4"           # difficulty-benchmarking model (do not change)
+agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not change)
+# --- You fill these in ---
+# task_objective / artifact_type: pick from .dynamo/diversity-taxonomy.toml (lowercase snake_case).
+task_objective = ["implement", "analyze"]                # e.g. ["implement", "debug"]
+artifact_type = ["single_script_or_program", "text_or_log_file"]                 # e.g. ["codebase", "configuration_file"]
+expert_time_estimate_hours = 2     # best-case hours for a focused domain expert with the intended insight
+difficulty_explanation = "The task requires a solid understanding of the Basel III FRTB standardized approach for market risk (SbM). It involves parsing two input sources, mapping entities to risk buckets, computing delta and vega weighted sensitivities, performing bucket-level and cross-bucket correlation aggregation, and adjusting correlation parameters under three distinct scenarios (Medium, High, Low correlation). The final capital charge is the maximum of the charges from the three scenarios, which is a key regulatory detail that can easily be missed or incorrectly aggregated."
+solution_explanation = "The solution reads the equities metadata and portfolio sensitivities, maps each ticker to its appropriate bucket (1 to 6), aggregates sensitivities to find net spot/option exposures, computes weighted sensitivities using Delta/Vega risk weights, performs intra-bucket aggregation to find bucket risk charges K_b, scales the K_b and sum of weighted sensitivities using regulatory bounds, aggregates across buckets using the inter-bucket correlation matrix, does this for all three correlation scenarios (applying 1.25 and 0.5 factors), and selects the maximum for both Delta and Vega, then sums them up to write the final output to /app/output.json."
+verification_explanation = "Verification is performed by checking the generated /app/output.json against expected capital charges computed via an independent implementation. It tests edge cases (e.g. negative sensitivities, stock vs. option positions, empty/null buckets) and validates the exact floating-point values of the capital charges under the Medium, High, Low correlation scenarios, ensuring the correct maximum is chosen."
+
+[verifier]
+timeout_sec = 120.0                # increase based on your test suite's runtime demands
+# Canonical TB2: the verifier runs in the environment image (no separate tests/Dockerfile).
+# Harbor overlays tests/ at verify time; leave environment_mode unset for this shared model.
+
+[agent]
+timeout_sec = 3600.0                # raise for hard tasks — agents may run for many minutes or hours
+
+[environment]
+build_timeout_sec = 600.0          # max seconds for the Docker build
+cpus = 1                           # increase for parallel/compute-heavy workloads
+memory_mb = 2048                   # increase for large datasets or in-memory processing
+storage_mb = 10240                 # increase for tasks with large files or build artifacts
+gpus = 0                           # max 1, expect H100
+allow_internet = true              # open internet is available to the agent
+mcp_servers = []                   # optional MCP servers to expose to the agent
+

@@ -1,0 +1,28 @@
+{
+  "operand_layout": {
+    "PUSH": [
+      {
+        "width": 2,
+        "signed": true
+      }
+    ],
+    "JMP": [
+      {
+        "width": 1,
+        "signed": true
+      }
+    ],
+    "JZ": [
+      {
+        "width": 1,
+        "signed": true
+      }
+    ],
+    "CALL": [
+      {
+        "width": 1,
+        "signed": true
+      }
+    ]
+  }
+}

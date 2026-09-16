@@ -1,0 +1,2 @@
+Branch and call opcodes take a one-byte signed displacement operand.
+RET resumes execution at the most recently recorded resumption index.

@@ -1,0 +1,10 @@
+ticker,market_cap,economy,sector
+AAPL,large,advanced,financials/technology
+MSFT,large,advanced,financials/technology
+BP,large,advanced,energy/utilities
+TM,large,advanced,consumer/industrial
+BABA,large,emerging,financials/technology
+VALE,large,emerging,energy/utilities
+SML1,small,advanced,consumer/industrial
+SME1,small,emerging,other
+SPY,large,advanced,indices

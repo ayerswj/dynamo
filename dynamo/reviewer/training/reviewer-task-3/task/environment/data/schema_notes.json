@@ -1,0 +1,14 @@
+{
+  "schema_versions": {
+    "1": {
+      "start_cmd_field": "start_cmd",
+      "dependencies_field": "dependencies"
+    },
+    "2": {
+      "start_cmd_field": "command",
+      "dependencies_field": "deps"
+    }
+  },
+  "env_inherit_prefix": "inherit:",
+  "env_inherit_source": "global_env"
+}

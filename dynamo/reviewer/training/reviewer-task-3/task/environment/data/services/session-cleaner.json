@@ -1,0 +1,16 @@
+{
+  "service_id": "session-cleaner",
+  "runtime": "python3.10",
+  "start_cmd": "python app.py",
+  "status": "sunset",
+  "last_deploy_days_ago": 3,
+  "flags": [],
+  "env": {
+    "AUTH_MODE": "legacy"
+  },
+  "autoscale": {
+    "min": 2,
+    "max": 2
+  },
+  "dependencies": ["auth-gateway", "legacy-store", "metrics", "metrics"]
+}

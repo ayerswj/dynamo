@@ -1,0 +1,35 @@
+artifacts = ["/app/token_ids.json"]  # paths the verifier reads from the agent — must be above the first [section]
+
+[task]
+name = "dynamo/tokenizer-recovery"
+description = "Recover a broken tokenizer serving stack and reproduce the reference token ids for a fixed batch"
+
+[metadata]
+# --- Pre-seeded for you when this repo was created — DO NOT EDIT ---
+category = "debugging_and_repair"                      # diversity category, assigned to your task by the Dynamo team
+subcategory = "runtime_bug_repair"                   # diversity subcategory, assigned by the Dynamo team
+# --- Fixed for this dataset — LEAVE AS-IS ---
+model_tested = "GPT-5.4"           # difficulty-benchmarking model (do not change)
+agent_tested = "Terminus-2"        # difficulty-benchmarking agent (do not change)
+# --- You fill these in ---
+task_objective = ["recover_or_repair_artifact", "debug", "analyze"]
+artifact_type = ["generated_output_artifact", "dataset_or_tabular_file"]
+expert_time_estimate_hours = 5
+difficulty_explanation = "This is the work of the engineers who own tokenization in a model-serving stack, where a wrong tokenization does not error: it quietly shifts the model's input and degrades a slice of traffic. A botched deploy left the tokenizer unable to load, and recovery runs through a tokctl CLI while the core and vocabulary under /opt are read-only. The core is the encoder that shipped, and it is the naive one: it splits on whitespace, prepends the marker to each word, and maps that whole word through the vocabulary, so once serving is recovered it runs and emits the wrong ids on the inputs that do not follow the common convention. Two lesser faults gate serving and surface only through failed loads: a vocab-version pin in the writable /app/serving.json that the loader rejects, and a serving flag named only in the traceback. The load-bearing part is the encoding, and four things make the naive path silently wrong, each on a hidden subset that nothing flags. Most word-initial vocab entries carry a leading-space marker, but a subset are stored in the raw form without it, so prepending the marker uniformly mis-resolves them. Most inputs arrive normalized, but a subset are in a different Unicode normalization where visually identical text is different code points that miss the vocab unless folded to its form first. Most words are single vocab entries, but a subset must be segmented into pieces by greedy longest-match, which the whole-word map cannot do. Most inputs take the default framing, but a subset are flagged for a begin/end special-token pair the naive path omits. The subsets overlap: a few inputs are both in the alternate normalization and contain a word whose entry is the no-marker form, and a few are both unnormalized and flagged, so the steps must be composed in the right order. There is a boundary case the quick check skips: an empty string that still receives the pair when flagged, and a word whose correct segmentation needs the longer of two competing merges. Each case is decidable from the input's or the vocabulary's own data. The vocabulary and the batch are synthetic but shaped like a real deployment: a real word-piece vocabulary and a fixed batch of 205 inputs where most strings tokenize the same under the naive encoder and the 59 affected ones are scattered among them."
+solution_explanation = "Treat serving as something to bring up by reading what the loader complains about, and treat the shipped encoder as the thing to replace, not trust. Set the serving flag it names in its traceback, reconcile the vocab_version pin in /app/serving.json against /opt/tok/VERSION, and the core loads. Running tokctl encode then reproduces the naive output, which is the trap: it is wrong on the affected inputs. Read the installed vocabulary at /opt/tok/vocab.json and reimplement the encoding, because each input and each vocab entry tells you how to handle it. Normalize each text to NFC first. Segment each word greedily, longest match first, looking the word-initial piece up with the leading-space marker and falling back to the raw form for the entries stored that way, taking continuation pieces bare. Then wrap the flagged inputs with the begin and end tokens. Order matters: normalize, then segment and look up, then add the special tokens. Write one id sequence per input_id. A senior ML-systems engineer who has owned a tokenizer gets there in about four to six hours, roughly one to clear the two gating faults and the rest to find that the naive encoder agrees on most strings and is wrong only where an unnormalized string, a no-marker entry, a multi-piece word, or a special-token input appears, and to compose the steps correctly. The reference solution reimplements this in solution/encode.py."
+verification_explanation = "The grader holds the reference id sequence a correct tokenizer produces from this exact vocabulary and batch, baked into the verifier image and never present in the agent environment. It reads /app/token_ids.json, a JSON object with one key per input_id whose value is the flat list of ids in order with the begin/end special tokens inline, and checks every sequence exactly, id for id. The ids are discrete, so it is an exact match with no tolerance. The naive encoder finishes cleanly but is wrong on the inputs touched by the marker, normalization, segmentation, or special-token conventions, and fixing only some of them still fails because the grader checks all 205 inputs, including the strings that are both unnormalized and hit a no-marker entry, the strings that are both unnormalized and flagged, and the empty-string boundary. Submitting the shipped encoder's output fails on the 59 affected inputs; doing nothing writes no ids and fails. None of the load-bearing facts can be looked up online, because the specific vocabulary and batch are properties of this one deployment."
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = true
+mcp_servers = []

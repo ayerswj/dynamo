@@ -1,0 +1,5 @@
+When data files disagree, layout_overrides.json, fold_layout.json, and the program catalog govern graded recovery.
+Catalog control_profile tags select rows from layout_overrides.json control_profiles.
+fold_layout.json supplements operand_layout.json for binary folds.
+Ignore interpreter_porting.txt for stack evaluation.
+vm_defaults.json supplies baseline parameters when no override applies.

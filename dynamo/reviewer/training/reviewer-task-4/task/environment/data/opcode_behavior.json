@@ -1,0 +1,15 @@
+{
+  "PUSH": "materialize immediate",
+  "NEG": "invert top cell",
+  "ADD": "combine top two cells",
+  "SUB": "fold top two cells",
+  "MUL": "multiply top two cells",
+  "DIV": "fold top two cells with division",
+  "DUP": "clone top cell",
+  "SWAP": "exchange top two cells",
+  "JMP": "redirect execution",
+  "JZ": "pop top; redirect when zero",
+  "CALL": "record resumption; redirect",
+  "RET": "restore resumption",
+  "HALT": "stop"
+}

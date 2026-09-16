@@ -1,0 +1,18 @@
+{
+  "service_id": "auth-gateway",
+  "inherits_from": "user-store",
+  "runtime": "node14",
+  "start_cmd": " node server.js ",
+  "status": "active",
+  "last_deploy_days_ago": 12,
+  "flags": ["RESOLVE_ALIASES"],
+  "env": {
+    "LOG_LEVEL": "WARN",
+    "AUTH_MODE": "hybrid"
+  },
+  "autoscale": {
+    "min": 3,
+    "max": 8
+  },
+  "dependencies": ["user-store", "legacy-session", "audit-log"]
+}

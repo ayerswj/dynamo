@@ -1,0 +1,17 @@
+{
+  "opcode_bytes": {
+    "PUSH": 0,
+    "NEG": 1,
+    "ADD": 2,
+    "SUB": 3,
+    "MUL": 4,
+    "DIV": 5,
+    "DUP": 6,
+    "SWAP": 7,
+    "JMP": 8,
+    "JZ": 9,
+    "CALL": 10,
+    "RET": 11,
+    "HALT": 255
+  }
+}
